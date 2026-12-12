@@ -17,6 +17,21 @@ Personal project built to practice an end-to-end data product: ingestion, storag
 - Match page: game-by-game results, team rosters, stream link
 - Runs locally with a demo seed, Docker Compose available, deployed for free on Supabase + Render
 
+## By the numbers
+
+Measured on the live deployment on 2026-12-12:
+
+| | |
+|---|---|
+| Sources | 2 APIs (PandaScore REST, start.gg GraphQL) |
+| Games covered | 18 (CS2, Valorant, Dota 2, Street Fighter 6, Smash Ultimate, Tekken 8, ...) |
+| Matches stored | 4,354 (rolling 30-day window, older matches purged) |
+| Sync cadence | every minute (`pg_cron`), 1,440 cycles a day |
+| Matches checked per cycle | ~310, unchanged rows skipped to save database egress |
+| PandaScore budget | at most 6 requests per cycle, under the 1,000 requests/hour plan limit |
+| API latency | ~0.26 s median for `GET /matches?limit=50` (10 calls from a home connection) |
+| Freshness check | `GET /health/sync` returns 503 when the last successful sync is over 10 minutes old |
+
 ## Architecture
 
 ![Undercard architecture](docs/architecture.drawio.svg)
@@ -24,6 +39,8 @@ Personal project built to practice an end-to-end data product: ingestion, storag
 In production: Supabase (PostgreSQL + a `pg_cron` job that triggers ingestion every minute) and one free
 Render web service (API + front + ingestion). Details in [docs/architecture.md](docs/architecture.md) and
 [docs/deploy.md](docs/deploy.md). The diagram is editable in draw.io (`docs/architecture.drawio`).
+
+Data model (entity-relationship diagram and design notes): [docs/data-model.md](docs/data-model.md).
 
 ## Run locally (no external service)
 
